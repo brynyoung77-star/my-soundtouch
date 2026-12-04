@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>My SoundTouch: open it on your phone</title>
+<link rel="icon" href="icons/icon-192.png">
+<style>
+  :root { --bg:#111418; --card:#1b2027; --line:#2e3640; --text:#f1f3f5; --muted:#95a0ad; --accent:#4fb3ff; color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font:17px/1.5 system-ui, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 760px; margin: 0 auto; padding: 32px 20px 48px; }
+  header { display:flex; align-items:center; gap:14px; margin-bottom: 8px; }
+  header img { width:56px; height:56px; border-radius:14px; }
+  h1 { font-size:1.6rem; margin:0; }
+  .sub { color:var(--muted); margin:4px 0 24px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:18px; padding:24px; display:flex; gap:28px; align-items:center; flex-wrap:wrap; }
+  .qr { background:#fff; border-radius:12px; padding:14px; line-height:0; }
+  .qr svg { width:220px; height:220px; }
+  .addr { font-size:1.7rem; font-weight:700; color:var(--accent); word-break:break-all; margin:6px 0 10px; }
+  .other { color:var(--muted); font-size:.95rem; }
+  .other button { background:none; border:1px solid var(--line); color:var(--text); border-radius:8px; padding:2px 8px; margin:2px; cursor:pointer; font:inherit; }
+  ol { padding-left: 1.3em; } li { margin: 8px 0; }
+  h2 { font-size:1.15rem; margin:28px 0 6px; }
+  a { color:var(--accent); }
+  .muted { color:var(--muted); font-size:.95rem; }
+  .err { color:#ff6b6b; }
+</style>
+</head>
+<body>
+<main>
+  <header><img src="icons/icon-192.png" alt=""><h1>My SoundTouch is running</h1></header>
+  <p class="sub">It runs quietly in the background and starts by itself whenever this computer turns on. You can close this page.</p>
+
+  <div class="card">
+    <div class="qr" id="qr" aria-label="QR code for the phone address"></div>
+    <div>
+      <div class="muted">On your phone, scan the code or type:</div>
+      <div class="addr" id="addr">…</div>
+      <div class="other" id="other"></div>
+    </div>
+  </div>
+
+  <h2>Set up your phone</h2>
+  <ol>
+    <li>Make sure the phone is on your home Wi-Fi (not mobile data).</li>
+    <li>Scan the code with the camera, or open <b>Chrome</b> and type the address above.</li>
+    <li>In Chrome, tap the <b>⋮</b> menu and choose <b>Add to Home screen</b>.</li>
+    <li>The app should find your speaker by itself. If not, open <b>Settings</b> in the app and search for it, or type in its IP address.</li>
+  </ol>
+
+  <h2>Your own music</h2>
+  <p>Open <b>Settings → My music folders</b> in the app and add the folder where your music is on this computer, for example <code>D:\Music</code>. For a network drive, use the full path such as <code>\\NAS\Music</code>.</p>
+
+  <h2>Good to know</h2>
+  <ul>
+    <li>You can open this page again from the Start menu: <b>My SoundTouch → Phone setup (QR code)</b>.</li>
+    <li>Give this computer a fixed address in your router (a "DHCP reservation") so the phone shortcut keeps working.</li>
+    <li>Presets, settings and the log are kept in <code>C:\ProgramData\MySoundTouch</code>, so updating or reinstalling keeps them.</li>
+    <li>Open the app on this computer: <a href="./">this link</a>.</li>
+  </ul>
+  <p class="muted" id="ver"></p>
+</main>
+<script src="qrcode.js"></script>
+<script>
+  function show(url) {
+    document.getElementById('addr').textContent = url.replace(/^http:\/\//, '').replace(/\/$/, '');
+    var q = qrcode(0, 'M'); q.addData(url); q.make();
+    document.getElementById('qr').innerHTML = q.createSvgTag({ cellSize: 6, margin: 0, scalable: true });
+  }
+  fetch('api/addresses').then(function (r) { return r.json(); }).then(function (d) {
+    var urls = d.addresses.map(function (a) { return 'http://' + a + ':' + d.port + '/'; });
+    document.getElementById('ver').textContent = 'Version ' + d.version + '. Not made by or affiliated with Bose.';
+    if (!urls.length) { document.getElementById('addr').innerHTML = '<span class="err">This computer does not seem to be on a network.</span>'; return; }
+    show(urls[0]);
+    if (urls.length > 1) {
+      var o = document.getElementById('other');
+      o.append('Not working? This computer also has: ');
+      urls.forEach(function (u) {
+        var b = document.createElement('button'); b.textContent = u.replace(/^http:\/\//, '').replace(/\/$/, '');
+        b.onclick = function () { show(u); }; o.append(b);
+      });
+    }
+  }).catch(function () {
+    document.getElementById('addr').innerHTML = '<span class="err">Could not get the address. Refresh in a few seconds.</span>';
+  });
+</script>
+</body>
+</html>

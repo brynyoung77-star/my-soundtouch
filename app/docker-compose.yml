@@ -1,0 +1,10 @@
+# For Linux/NAS hosts (Unraid, Synology, etc.). Host networking lets it find the speaker.
+services:
+  my-soundtouch:
+    build: .
+    network_mode: host
+    restart: unless-stopped
+    volumes:
+      - ./data:/data
+    # environment:
+    #   - SPEAKER_IP=192.168.1.50   # optional: skip auto-discovery
