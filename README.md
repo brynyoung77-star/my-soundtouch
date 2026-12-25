@@ -88,6 +88,7 @@ In your router's settings, give the computer and the speaker a **reserved / stat
 | Phone can't open the address | Check the phone is on home Wi-Fi, not mobile data. Try the other addresses listed on the QR page. In Windows, make sure your network is set to **Private** (Settings → Network & internet → your connection). |
 | App says "Speaker not responding" | Check the speaker is plugged in and on Wi-Fi. If its IP address changed, add it again in Settings (and set up a fixed address, above). |
 | A station won't play | Try another listing of the same station in the search results (there are often several), preferably one without the HLS tag. |
+| The app stopped working after about three days, and restarting the computer fixes it | You're on an older version (before 1.5.1), where Windows stops the background task after three days. Download and install the [latest version](../../releases/latest) over the top; your presets and settings are kept. If you set it up by hand with `install-windows-autostart.bat`, run the newest copy of that file once instead. |
 | Something else | Look at `log.txt` in `C:\ProgramData\MySoundTouch`, and [open an issue](../../issues) describing what happened. |
 
 ---
