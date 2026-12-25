@@ -23,8 +23,8 @@ echo cd /d "%APPDIR%">> "%APPDIR%\run-server.bat"
 echo "%NODEEXE%" server.js ^> "%APPDIR%\data\log.txt" 2^>^&1 >> "%APPDIR%\run-server.bat"
 schtasks /Create /F /TN "My SoundTouch" /SC ONSTART /RU SYSTEM /RL HIGHEST /DELAY 0000:30 /TR "\"%APPDIR%\run-server.bat\""
 if errorlevel 1 ( echo Could not create the startup task. & pause & exit /b 1 )
-rem Windows stops scheduled tasks after 3 days by default (and on battery power). Turn that off.
-powershell -NoProfile -Command "$s = New-ScheduledTaskSettingsSet -ExecutionTimeLimit ([TimeSpan]::Zero) -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -StartWhenAvailable; Set-ScheduledTask -TaskName 'My SoundTouch' -Settings $s | Out-Null"
+rem Windows stops scheduled tasks after 3 days by default (and on battery power). Turn that off, and restart the server if it fails.
+powershell -NoProfile -Command "$ErrorActionPreference='Stop'; $s = New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -StartWhenAvailable -ExecutionTimeLimit ([TimeSpan]::Zero) -MultipleInstances IgnoreNew -RestartCount 999 -RestartInterval (New-TimeSpan -Minutes 1); Set-ScheduledTask -TaskName 'My SoundTouch' -Settings $s | Out-Null"
 if errorlevel 1 echo Warning: could not remove the 3-day time limit. The server may stop after 3 days; restart the computer if it does.
 
 netsh advfirewall firewall delete rule name="My SoundTouch" >nul 2>&1
